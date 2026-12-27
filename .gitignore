@@ -1,5 +1,45 @@
+# OS
 .DS_Store
+
+# Lender PDFs and generated output (never commit; see CLAUDE.md §1, §12)
 pdfs/
 data/pdfs/
 out/
+
+# Secrets and keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Claude Code: personal overrides only (.claude/settings.json and .claude/hooks/ stay tracked)
+.claude/settings.local.json
+.claude/worktrees/
+
+# Python
 .venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Lambda / Docker build artefacts
+*.zip
+
+# Terraform (state and plans can contain secrets)
+infra/.terraform/
+*.tfstate
+*.tfstate.*
+tfplan
+*.tfvars
+crash.log
+
+# Frontend (web/)
+node_modules/
+web/dist/
+web/.vite/
