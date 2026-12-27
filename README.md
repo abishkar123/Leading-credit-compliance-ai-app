@@ -5,7 +5,6 @@ Matches a customer's financial profile against Australian lender loan criteria a
 - Matching is deterministic: structured rules decide eligibility and ranking.
 - RAG is for retrieval and explanation only: it pulls lender policy text to justify decisions. It never decides eligibility.
 
-See [CLAUDE.md](CLAUDE.md) for the full design, decisions, and go-live requirements.
 
 ## Status
 
