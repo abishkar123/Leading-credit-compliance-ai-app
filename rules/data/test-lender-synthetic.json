@@ -1,0 +1,50 @@
+{
+  "id": "synthetic-standard-fixed",
+  "lender": "Synthetic Test Lender",
+  "product": "Synthetic Standard Home Loan",
+  "rules_version": "test-v1",
+  "rules": [
+    {
+      "id": "test-max-lvr",
+      "field": "lvr",
+      "operator": "lte",
+      "status": "published",
+      "value_type": "decimal",
+      "value": "0.80",
+      "source": {
+        "source_file": "test-lender-synthetic.json",
+        "section_path": "Test fixture / LVR",
+        "page_start": 1,
+        "effective_date": "2026-01-01"
+      }
+    },
+    {
+      "id": "test-purpose",
+      "field": "loan_purpose",
+      "operator": "in",
+      "status": "published",
+      "value_type": "string",
+      "value": ["owner_occupied", "investment"],
+      "source": {
+        "source_file": "test-lender-synthetic.json",
+        "section_path": "Test fixture / Loan purpose",
+        "page_start": 1,
+        "effective_date": "2026-01-01"
+      }
+    },
+    {
+      "id": "test-unpublished-income-limit",
+      "field": "annual_income",
+      "operator": "gte",
+      "status": "not_published",
+      "value_type": "decimal",
+      "value": null,
+      "source": {
+        "source_file": "test-lender-synthetic.json",
+        "section_path": "Test fixture / Income",
+        "page_start": 1,
+        "effective_date": "2026-01-01"
+      }
+    }
+  ]
+}
