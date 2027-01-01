@@ -19,7 +19,7 @@ def export(path, folder, metadata):
     key = dict(
         metadata,
         source_file=path.name,
-        version=1,
+        version=2,
         sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
     )
     try:
@@ -37,7 +37,13 @@ def export(path, folder, metadata):
             and all(
                 isinstance(c, dict)
                 and c.get("content")
-                and c.get("page_start")
+                and isinstance(c.get("page_start"), int)
+                and isinstance(c.get("page_end"), int)
+                and 1 <= c["page_start"] <= c["page_end"] <= previous.get("page_count", 0)
+                and c.get("content_type") in ("text", "table")
+                and c.get("section_path")
+                and isinstance(c.get("embedding_input"), str)
+                and c["embedding_input"].endswith("\n" + c["content"])
                 and c.get("embedding_input")
                 for c in chunks
             )
@@ -76,6 +82,7 @@ def export(path, folder, metadata):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Use one set of metadata for all input PDFs.")
+    parser.add_argument("--store", action="store_true")
     parser.add_argument("path", type=Path)
     for flag in ["--lender", "--product", "--doc-type", "--source-url"]:
         parser.add_argument(flag, required=True)
@@ -98,7 +105,15 @@ def main(argv=None):
     counts = Counter(processed=0, skipped_unchanged=0, needs_ocr=0, failed=0)
     for path in files:
         try:
-            status = export(path, Path("out", *parts), metadata)
+            folder = Path("out", *parts)
+            status = export(path, folder, metadata)
+            if args.store:
+                from ingest.store import store
+
+                data = json.loads((folder / (path.name + ".json")).read_text())
+                status = store(data) if data["status"] == "ready" else "needs_ocr"
+                if status == "needs_ocr":
+                    print("Previous database version retained if present", file=sys.stderr)
         except Exception as exc:
             status = "failed"
             print(path.name, exc, file=sys.stderr)

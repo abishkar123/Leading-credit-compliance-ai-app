@@ -6,9 +6,10 @@ import os
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, Header, HTTPException, status
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, status
 
 from api.schemas import MatchRequest, MatchResponse
+from api.search import Results, search
 from rules.engine import match_products
 from rules.repository import RuleRepositoryError, load_products
 
@@ -46,6 +47,20 @@ def create_app() -> FastAPI:
     @app.get("/health", tags=["health"])
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @app.get("/search", dependencies=[Depends(_require_api_key)])
+    def policy_search(
+        q: Annotated[str, Query(pattern=r"\S")],
+        lender: str | None = None,
+        doc_type: str | None = None,
+        limit: Annotated[int, Query(ge=1, le=50)] = 10,
+    ) -> Results:
+        try:
+            return search(q, lender, doc_type, limit)
+        except Exception as exc:
+            raise HTTPException(
+                503, "Policy search unavailable", headers={"Retry-After": "10"}
+            ) from exc
 
     @app.post(
         "/match",

@@ -52,31 +52,25 @@ def _markdown_table(rows: list[list[str | None]]) -> str:
     return "\n".join(lines)
 
 
-def _intersects_table(line: dict[str, object], bbox: tuple[float, float, float, float]) -> bool:
-    x0, top, x1, bottom = bbox
-    try:
-        line_x0 = float(line["x0"])
-        line_x1 = float(line["x1"])
-        line_top = float(line["top"])
-        line_bottom = float(line["bottom"])
-    except (KeyError, TypeError, ValueError):
-        return False
-    return line_x0 < x1 and line_x1 > x0 and line_top < bottom and line_bottom > top
-
-
 def _page_blocks(page: pdfplumber.page.Page, page_number: int) -> list[ExtractedBlock]:
     tables = page.find_tables()
     table_bboxes = [tuple(float(value) for value in table.bbox) for table in tables]
     page_items: list[tuple[float, int, ExtractedBlock]] = []
 
     try:
-        lines = page.extract_text_lines() or []
+
+        def keep(obj):
+            if obj["object_type"] != "char":
+                return True
+            x = (obj["x0"] + obj["x1"]) / 2
+            y = (obj["top"] + obj["bottom"]) / 2
+            return not any(a <= x < b and t <= y < bottom for a, t, b, bottom in table_bboxes)
+
+        lines = page.filter(keep).extract_text_lines() or []
     except AttributeError as exc:
         raise PdfExtractionError("pdfplumber with extract_text_lines support is required") from exc
 
     for line in lines:
-        if any(_intersects_table(line, bbox) for bbox in table_bboxes):
-            continue
         text = str(line.get("text", "")).strip()
         if text:
             top = float(line.get("top", 0))

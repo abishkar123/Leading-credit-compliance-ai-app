@@ -43,3 +43,5 @@ crash.log
 node_modules/
 web/dist/
 web/.vite/
+out/
+evaluation/
